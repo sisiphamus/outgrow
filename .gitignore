@@ -1,0 +1,6 @@
+node_modules
+raw
+dist
+shots
+android/build
+assets/gen
