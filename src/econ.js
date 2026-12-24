@@ -13,8 +13,8 @@ export const FIELDS = [
   { U: 256, name: 'The Launch Coast', key: 'spire', keyName: 'the sky spire', sky: 1, ground: 11, tint: 0xccb797, fog: 0xb8a588 },
   { U: 512, name: 'The Dam', key: 'dam', keyName: 'the dam', sky: 0, ground: 12, tint: 0xc9b795, fog: 0x8fabbb },
 ];
-export const F = FIELDS.length, YIELD = 1000, NEED = .52, KEYNEED = .7, PRICE = 9.2; // prices climb faster than the fields do, because loads are worth more as the hearth improves
-export const needOf = i => Math.min(.85, NEED + .03 * i); // later fields ask for more of themselves
+export const F = FIELDS.length, YIELD = 1000, NEED = .45, KEYNEED = .7, PRICE = 9.2; // prices climb faster than the fields do, because loads are worth more as the hearth improves
+export const needOf = i => Math.min(.85, NEED + .035 * i); // later fields ask for more of themselves
 export const fieldMass = i => YIELD * 8 ** i;
 // n: levels expected in each field. m: strength for each level. at: first field where it can be built. c: cost, as a share of the field's mass.
 export const NODES = [
@@ -23,9 +23,9 @@ export const NODES = [
   { id: 'over', g: 'Claws', name: 'Overload', say: 'Pour your cell into one huge blow, then let go.', n: 1, m: 1.3, at: 0, c: .04, base: 4.2, unit: 'm' },
   { id: 'drill', g: 'Claws', name: 'Fault finder', say: 'Every third blow cracks straight through to the far side.', n: 1, m: 1.3, at: 2, c: .05, base: 7, unit: 'm' },
   { id: 'mag', g: 'Magnet', name: 'Magnet', say: 'Loose scrap flies to you from further away.', n: 2, m: 1.25, at: 0, c: .01, base: 5, unit: 'm' },
-  { id: 'hold', g: 'Magnet', name: 'Cargo', say: 'Carry a bigger cloud of scrap.', n: 2, m: 1.42, at: 0, c: .012, base: 60, unit: '' },
+  { id: 'hold', g: 'Magnet', name: 'Cargo', say: 'Carry a bigger cloud of scrap.', n: 2, m: 1.42, at: 0, c: .012, base: 80, unit: '' },
   { id: 'storm', g: 'Magnet', name: 'Scrap storm', say: 'The cloud you carry spins and grinds whatever it touches.', n: 1, m: 1.5, at: 3, c: .07, base: 1, unit: 'J' },
-  { id: 'cell', g: 'Cell', name: 'Bigger cell', say: 'Work longer before going back to charge.', n: 2, m: 1.22, at: 0, c: .013, base: 100, unit: 'C' },
+  { id: 'cell', g: 'Cell', name: 'Bigger cell', say: 'Work longer before going back to charge.', n: 2, m: 1.22, at: 0, c: .013, base: 130, unit: 'C' },
   { id: 'dynamo', g: 'Cell', name: 'Fall dynamo', say: 'Things crashing down near you charge the cell.', n: 1, m: 1.35, at: 1, c: .05, base: 1, unit: 'C' },
   { id: 'arc', g: 'Cell', name: 'Arc chain', say: 'Struck cells leap to the next cell and set it off too.', n: 1, m: 1.3, at: 2, c: .05, base: 6, unit: 'm' },
   { id: 'legs', g: 'Legs', name: 'Drive legs', say: 'Cover ground faster.', n: 1, m: 1.12, at: 0, c: .03, base: 7.6, unit: 'm/s' },
@@ -52,7 +52,7 @@ export const costOf = (s, id) => { const n = byId[id], l = lvl(s, id); return Ma
 export const canBuy = (s, id) => lvl(s, id) < capOf(s, id) && s.mass >= costOf(s, id);
 export function buy(s, id) { if (!canBuy(s, id)) return false; s.mass -= costOf(s, id); s.own[id] = lvl(s, id) + 1; if (byId[id].tool && !s.tool) s.tool = id; return true; }
 // How strong an upgrade is against the field you stand in. The world doubles at every sluice, so standing still means falling behind.
-export function rel(s, id, d = 0) { const n = byId[id], l = lvl(s, id) + d; if (!l && n.at) return 0; const r = l - n.n * (s.field - n.at) - (n.at ? 1 : 0); return n.base * n.m ** Math.max(-1.5 * n.n, Math.min(n.n * 1.5 + 1, r)); }
+export function rel(s, id, d = 0) { const n = byId[id], l = lvl(s, id) + d; if (!l && n.at) return 0; const r = l - n.n * (s.field - n.at) - (n.at ? 1 : 0); const lo = -1.5 * n.n; return n.base * n.m ** (r < lo ? lo + (r - lo) * .2 : Math.min(n.n * 1.5 + 1, r)); }
 // The same strength in real metres, joules and so on: this is the number that explodes.
 export function real(s, id, d = 0) {
   const n = byId[id], U = FIELDS[s.field].U, r = rel(s, id, d), l = lvl(s, id) + d;
