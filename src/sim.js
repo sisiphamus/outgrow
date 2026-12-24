@@ -16,7 +16,7 @@ export class Field {
   swap(a, p) { const i = p.ix !== undefined && a[p.ix] === p ? p.ix : a.indexOf(p); if (i < 0) return; const l = a.pop(); if (l !== p) { a[i] = l; l.ix = i; } }
   heat(p, h) { if (!p.hot) { p.hot = 1; this.hot.push(p); } this.pool.heat(p, h); }
   // take one part out of its thing; everything left without a leg to stand on comes down together
-  break(p, vel, quiet) { if (p.st !== STAND) return; p.up = false; this.occupy(p, -1); p.o.up -= p.raw; this.heat(p, 1); this.loose(p, vel); this.on.broke?.(p, quiet); this.settle(p.near); }
+  break(p, vel, quiet) { if (p.st !== STAND) return; p.up = false; this.occupy(p, -1); p.o.up -= p.raw; this.heat(p, .75); this.loose(p, vel); this.on.broke?.(p, quiet); this.settle(p.near); }
   settle(near) { const u = unsupported(near); if (!u.length) return; let c = v(), m = 0; for (const p of u) { c.addScaledVector(p.p, p.raw); m += p.raw; } c.multiplyScalar(1 / m); const batch = { n: u.length }; let lo = 1e9; for (const p of u) { p.up = false; this.occupy(p, -1); p.o.up -= p.raw; p.batch = batch; lo = Math.min(lo, p.min[1]); }
     this.on.collapse?.(u.length, c, u[0].o); if (u.length < 7) { for (const p of u) this.loose(p, v((Math.random() - .5) * 2, 0, (Math.random() - .5) * 2), .6); return; }
     // lean away from whatever still stands, or just away from the blow

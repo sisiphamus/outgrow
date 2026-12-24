@@ -20,7 +20,7 @@ export const fieldMass = i => YIELD * 8 ** i;
 export const NODES = [
   { id: 'claw', g: 'Claws', name: 'Crusher claw', say: 'Break bigger things in fewer blows.', n: 3, m: 1.32, at: 0, c: .009, base: 1.3, unit: 'J' },
   { id: 'reach', g: 'Claws', name: 'Long arm', say: 'Each blow lands on everything in a wider arc.', n: 2, m: 1.2, at: 0, c: .014, base: 2.3, unit: 'm' },
-  { id: 'over', g: 'Claws', name: 'Overload', say: 'Hold strike to pour the cell into one huge blow.', n: 1, m: 1.3, at: 0, c: .04, base: 4.2, unit: 'm' },
+  { id: 'over', g: 'Claws', name: 'Overload', say: 'Pour your cell into one huge blow, then let go.', n: 1, m: 1.3, at: 0, c: .04, base: 4.2, unit: 'm' },
   { id: 'drill', g: 'Claws', name: 'Fault finder', say: 'Every third blow cracks straight through to the far side.', n: 1, m: 1.3, at: 2, c: .05, base: 7, unit: 'm' },
   { id: 'mag', g: 'Magnet', name: 'Magnet', say: 'Loose scrap flies to you from further away.', n: 2, m: 1.25, at: 0, c: .01, base: 5, unit: 'm' },
   { id: 'hold', g: 'Magnet', name: 'Cargo', say: 'Carry a bigger cloud of scrap.', n: 2, m: 1.42, at: 0, c: .012, base: 60, unit: '' },
