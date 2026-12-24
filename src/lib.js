@@ -96,5 +96,5 @@ export function buildField(i, F, target, fine = 1) {
   // a ring of small stuff beside the hearth so the first minute has something to break
   for (let t = 0, tries = 0; t < 14 && tries < 400; tries++) { const n = names[k.r() * names.length | 0], s = THINGS[n][0] / U; if (s > 7) continue; const a = k.r() * 6.283, d = 12 + k.r() * 15, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ok(x, z, s * .55)) { place(n, x, z, s * .55); t++; } }
   for (let tries = 0; tries < 5000 && k.parts.length < target; tries++) { const n = names[k.r() * names.length | 0], s = THINGS[n][0] / U; if (k.r() > THINGS[n][1] / 4 * (s < 2.5 ? .55 : 1)) continue; const a = k.r() * 6.283, d = 12 + k.r() ** .72 * (R - 14), x = Math.cos(a) * d, z = Math.sin(a) * d; if (s > 12 && d < 26) continue; if (ok(x, z, s * .5)) place(n, x, z, s * .5); }
-  const sum = k.parts.reduce((a, p) => a + p.raw, 0); for (const p of k.parts) { p.share = p.raw / sum; p.hp *= (p.o.key ? 3.2 : 1) * (1 + .09 * i); } return { parts: k.parts, objs: k.objs, keyParts };
+  const sum = k.parts.reduce((a, p) => a + p.raw, 0); for (const p of k.parts) { p.share = p.raw / sum; p.hp *= (p.o.key ? 2.2 : 1) * (1 + .15 * i); } return { parts: k.parts, objs: k.objs, keyParts };
 }

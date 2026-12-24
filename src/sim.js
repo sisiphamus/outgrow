@@ -1,13 +1,13 @@
 // The field: thousands of pieces that stand, topple as one body, fall, pile up, and get dragged about.
 import * as T from 'three';
 import { link, unsupported } from './graph.js';
-const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), Q = new T.Quaternion(), E = new T.Euler(), A = v(), G = 192, HALF = G / 2;
+const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), Q = new T.Quaternion(), E = new T.Euler(), A = v(), J = v(), G = 192, HALF = G / 2;
 export const GONE = 0, STAND = 1, TOPPLE = 2, FLY = 3, REST = 4, HELD = 5, FEED = 6, CARRY = 7, WAIT = 8;
 export class Field {
   constructor(pool, height) { this.pool = pool; this.h = height; this.parts = []; this.objs = []; this.fly = []; this.rest = []; this.groups = []; this.wait = []; this.pile = new Float32Array(G * G); this.block = new Uint16Array(G * G); this.hot = []; this.on = {}; this.g = 17; }
   cell(x, z) { const i = clamp(Math.floor(x + HALF), 0, G - 1), j = clamp(Math.floor(z + HALF), 0, G - 1); return j * G + i; }
   floor(x, z) { return this.h(x, z) + this.pile[this.cell(x, z)]; }
-  load(f, gone) { this.parts = f.parts; this.objs = f.objs; for (const p of this.parts) { const y = this.h(p.o.x, p.o.z); p.p.y += y; p.min[1] += y; p.max[1] += y; } link(this.parts, .14); for (const p of this.parts) { const y = this.h(p.o.x, p.o.z); p.anchor = p.min[1] - y < .3; p.mark = 0; p.hurt = 0; p.st = GONE; p.up = false; if (gone && gone[p.id]) continue; if (!this.pool.add(p)) continue; p.st = STAND; p.up = true; p.o.up += p.raw; p.o.all = (p.o.all || 0); this.occupy(p, 1); } for (const o of this.objs) { o.all = o.parts.reduce((a, p) => a + p.raw, 0); o.r = Math.max(...o.parts.map(p => Math.hypot(p.p.x - o.x, p.p.z - o.z) + p.big / 2)); o.top = Math.max(...o.parts.map(p => p.max[1])); }
+  load(f, gone, down) { this.parts = f.parts; this.objs = f.objs; for (const p of this.parts) { const y = this.h(p.o.x, p.o.z); p.p.y += y; p.min[1] += y; p.max[1] += y; } link(this.parts, .14); for (const p of this.parts) { const y = this.h(p.o.x, p.o.z); p.anchor = p.min[1] - y < .3; p.mark = 0; p.hurt = 0; p.st = GONE; p.up = false; if (gone && gone[p.id]) continue; if (!this.pool.add(p)) continue; if (down && down[p.id]) { p.p.x += Math.random() * 4 - 2; p.p.z += Math.random() * 4 - 2; p.p.y = this.h(p.p.x, p.p.z) + .5 + Math.random() * 3; this.loose(p, v(0, 0, 0)); continue; } p.st = STAND; p.up = true; p.o.up += p.raw; p.o.all = (p.o.all || 0); this.occupy(p, 1); } for (const o of this.objs) { o.all = o.parts.reduce((a, p) => a + p.raw, 0); o.r = Math.max(...o.parts.map(p => Math.hypot(p.p.x - o.x, p.p.z - o.z) + p.big / 2)); o.top = Math.max(...o.parts.map(p => p.max[1])); }
     for (const p of unsupported(this.parts)) { p.up = false; this.occupy(p, -1); p.o.up -= p.raw; this.loose(p, v(0, 0, 0)); } }
   occupy(p, d) { const y = this.h(p.p.x, p.p.z); if (p.min[1] - y > 1.7 || p.max[1] - y < .5) return; for (let x = Math.floor(p.min[0] + .25); x <= Math.floor(p.max[0] - .25); x++) for (let z = Math.floor(p.min[2] + .25); z <= Math.floor(p.max[2] - .25); z++) { const c = this.cell(x, z); this.block[c] = Math.max(0, this.block[c] + d); } }
   loose(p, vel, spin = 1) { p.st = FLY; p.v = p.v || v(); p.w = p.w || v(); p.v.copy(vel); p.w.set((Math.random() - .5) * 7, (Math.random() - .5) * 5, (Math.random() - .5) * 7).multiplyScalar(spin / Math.max(.6, p.big * .6)); p.slow = 0; p.age = 0; this.fly.push(p); }
@@ -36,6 +36,6 @@ export class Field {
       this.pool.move(p); }
     // scrap whose support was hauled away drops again
     for (let k = 0; k < 24 && this.rest.length; k++) { const p = this.rest[Math.random() * this.rest.length | 0]; if (p.p.y - this.ext(p) - this.floor(p.p.x, p.p.z) > .45) { this.leave(p); this.loose(p, v(0, 0, 0), .2); } }
-    for (let i = this.hot.length; i--;) { const p = this.hot[i], h = p.heat - dt * 1.25; if (h <= 0 || p.slot < 0) { p.hot = 0; this.hot[i] = this.hot[this.hot.length - 1]; this.hot.pop(); this.pool.heat(p, 0); } else this.pool.heat(p, h); }
+    for (let i = this.hot.length; i--;) { const p = this.hot[i], h = p.heat - dt * 1.25; if (h <= 0 || p.slot < 0) { p.hot = 0; this.hot[i] = this.hot[this.hot.length - 1]; this.hot.pop(); this.pool.heat(p, 0); } else this.pool.heat(p, h); if (p.st === STAND) { const j = Math.max(0, h - .15) * .09; if (j > 0) { J.copy(p.p); p.p.x += (Math.random() - .5) * j; p.p.y += (Math.random() - .5) * j; p.p.z += (Math.random() - .5) * j; this.pool.move(p); p.p.copy(J); } else if (p.jolt) this.pool.move(p); p.jolt = j > 0; } }
   }
 }

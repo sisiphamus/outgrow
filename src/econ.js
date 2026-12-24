@@ -13,8 +13,8 @@ export const FIELDS = [
   { U: 256, name: 'The Launch Coast', key: 'spire', keyName: 'the sky spire', sky: 1, ground: 11, tint: 0xccb797, fog: 0xb8a588 },
   { U: 512, name: 'The Dam', key: 'dam', keyName: 'the dam', sky: 0, ground: 12, tint: 0xc9b795, fog: 0x8fabbb },
 ];
-export const F = FIELDS.length, YIELD = 1000, NEED = .6, KEYNEED = .7;
-export const needOf = i => Math.min(.85, NEED + .025 * i); // later fields ask for more of themselves
+export const F = FIELDS.length, YIELD = 1000, NEED = .52, KEYNEED = .7, PRICE = 9.2; // prices climb faster than the fields do, because loads are worth more as the hearth improves
+export const needOf = i => Math.min(.85, NEED + .03 * i); // later fields ask for more of themselves
 export const fieldMass = i => YIELD * 8 ** i;
 // n: levels expected in each field. m: strength for each level. at: first field where it can be built. c: cost, as a share of the field's mass.
 export const NODES = [
@@ -38,12 +38,17 @@ export const NODES = [
   { id: 'cutter', g: 'Tools', name: 'Sun cutter', say: 'A beam that slices legs and hulls from far off.', n: 1, m: 1.4, at: 1, c: .06, base: 5, unit: 'J', tool: 1 },
   { id: 'under', g: 'Tools', name: 'Undertow', say: 'Throw a whirlpool that drags wrecks into itself.', n: 1, m: 1.3, at: 4, c: .09, base: 7, unit: 'm', tool: 1 },
   { id: 'quake', g: 'Tools', name: 'Quake anchor', say: 'Drop it and the ground throws everything down.', n: 1, m: 1.25, at: 6, c: .1, base: 15, unit: 'm', tool: 1 },
+  { id: 'ram', g: 'Legs', name: 'Battering run', say: 'Run straight through things instead of round them.', n: 1, m: 1.35, at: 5, c: .08, base: 1, unit: 'J' },
+  { id: 'flash', g: 'Tools', name: 'Flashover', say: 'Sets off every cell around you, one after another.', n: 1, m: 1.2, at: 7, c: .1, base: 26, unit: 'm', tool: 1 },
+  { id: 'lift', g: 'Tools', name: 'Lift field', say: 'The ground lets go. Everything rises, hangs, then slams down.', n: 1, m: 1.2, at: 8, c: .1, base: 13, unit: 'm', tool: 1 },
+  { id: 'echo', g: 'Claws', name: 'Echo', say: 'Every overload lands twice, and the second is wider.', n: 1, m: 1.15, at: 9, c: .1, base: 1.35, unit: 'x' },
+  { id: 'sky', g: 'Tools', name: 'Skyfall', say: 'Calls down a dead satellite where you look.', n: 1, m: 1.2, at: 10, c: .12, base: 17, unit: 'm', tool: 1 },
 ];
 export const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 export const lvl = (s, id) => s.own[id] || 0;
 const born = n => n.at * n.n; // levels nobody could have bought before it existed
 export const capOf = (s, id) => { const n = byId[id]; return s.field < n.at ? 0 : n.n * (s.field - n.at + 1) + (n.n > 1 ? 1 : 0); };
-export const costOf = (s, id) => { const n = byId[id], l = lvl(s, id); return Math.round(YIELD * n.c * 8 ** (n.at + l / n.n) * 10) / 10; };
+export const costOf = (s, id) => { const n = byId[id], l = lvl(s, id); return Math.round(YIELD * n.c * PRICE ** (n.at + l / n.n) * 10) / 10; };
 export const canBuy = (s, id) => lvl(s, id) < capOf(s, id) && s.mass >= costOf(s, id);
 export function buy(s, id) { if (!canBuy(s, id)) return false; s.mass -= costOf(s, id); s.own[id] = lvl(s, id) + 1; if (byId[id].tool && !s.tool) s.tool = id; return true; }
 // How strong an upgrade is against the field you stand in. The world doubles at every sluice, so standing still means falling behind.
@@ -54,7 +59,7 @@ export function real(s, id, d = 0) {
   if (id === 'melt') return n.m ** l; if (id === 'casc') return l ? cascCap(l) : 1; if (id === 'brood') return broodN(l); if (id === 'hold') return r * 1.4 * U ** 3 * 64;
   if (n.unit === 'm' || n.unit === 'm/s') return r * U; if (n.unit === 'J') return r * 900 * (U * 4) ** 4; if (n.unit === 'C') return r * (U * 4) ** 3; return r;
 }
-export const broodN = l => l ? Math.min(140, Math.round(2 + 2 * 1.24 ** l)) : 0;
+export const broodN = l => l ? Math.min(140, Math.round(2 + 2 * 1.18 ** l)) : 0;
 export const cascCap = l => 2 + l * .5;
 export const cascade = (n, l) => l ? Math.min(cascCap(l), 1 + Math.max(0, Math.log2(n / 25)) * .5) : 1;
 const P = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
@@ -62,7 +67,7 @@ export function si(x, u) { if (!(x > 0)) return '0 ' + u; let k = 0; while (x >=
 const W = [['kg', 1], ['t', 1e3], ['thousand t', 1e6], ['million t', 1e9], ['billion t', 1e12], ['trillion t', 1e15]];
 export function kg(x) { let i = 0; while (i < W.length - 1 && x >= W[i + 1][1]) i++; const v = x / W[i][1]; return (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(i ? 2 : 1)).toString().replace(/\.0+$/, '') + ' ' + W[i][0]; }
 export const len = m => m < 1 ? Math.round(m * 100) + ' cm' : m < 1000 ? (m < 10 ? m.toFixed(1) : Math.round(m)) + ' m' : (m / 1000).toFixed(1) + ' km';
-export const fresh = () => ({ v: 2, field: 0, mass: 0, total: 0, own: {}, tool: '', gone: '', keyGone: 0, time: 0, seen: {}, tides: 0, best: 0, set: {} });
+export const fresh = () => ({ v: 2, field: 0, mass: 0, total: 0, own: {}, tool: '', gone: '', down: '', keyGone: 0, time: 0, seen: {}, tides: 0, best: 0, set: {} });
 export function load(t) { try { const d = JSON.parse(t); if (!d || d.v !== 2) return fresh(); const s = { ...fresh(), ...d }; for (const k of ['field', 'mass', 'total', 'time', 'tides', 'best', 'keyGone']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = 0; s.field = Math.min(F - 1, s.field | 0); for (const k of ['own', 'seen', 'set']) if (!s[k] || typeof s[k] !== 'object') s[k] = {}; for (const k in s.own) if (!byId[k] || !Number.isInteger(s.own[k]) || s.own[k] < 0) delete s.own[k]; if (typeof s.gone !== 'string') s.gone = ''; return s; } catch { return fresh(); } }
 // one bit for every part already taken, so a reload keeps the field as it was
 export const pack = a => { const b = new Uint8Array(Math.ceil(a.length / 8)); a.forEach((x, i) => { if (x) b[i >> 3] |= 1 << (i & 7); }); let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
