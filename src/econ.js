@@ -64,7 +64,7 @@ export const cascCap = l => 2 + l * .5;
 export const cascade = (n, l) => l ? Math.min(cascCap(l), 1 + Math.max(0, Math.log2(n / 25)) * .5) : 1;
 const P = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
 export function si(x, u) { if (!(x > 0)) return '0 ' + u; let k = 0; while (x >= 999.5 && k < 8) { x /= 1000; k++; } return (x >= 99.5 ? Math.round(x) : x >= 9.95 ? x.toFixed(1) : x.toFixed(2)) .toString().replace(/\.0+$/, '') + ' ' + P[k] + u; }
-const W = [['kg', 1], ['t', 1e3], ['thousand t', 1e6], ['million t', 1e9], ['billion t', 1e12], ['trillion t', 1e15]];
+const W = [['kg', 1], ['t', 1e3], ['kt', 1e6], ['Mt', 1e9], ['Gt', 1e12], ['Tt', 1e15]];
 export function kg(x) { let i = 0; while (i < W.length - 1 && x >= W[i + 1][1]) i++; const v = x / W[i][1]; return (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(i ? 2 : 1)).toString().replace(/\.0+$/, '') + ' ' + W[i][0]; }
 export const len = m => m < 1 ? Math.round(m * 100) + ' cm' : m < 1000 ? (m < 10 ? m.toFixed(1) : Math.round(m)) + ' m' : (m / 1000).toFixed(1) + ' km';
 export const fresh = () => ({ v: 2, field: 0, mass: 0, total: 0, own: {}, tool: '', gone: '', down: '', keyGone: 0, time: 0, seen: {}, tides: 0, best: 0, set: {} });
