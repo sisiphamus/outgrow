@@ -13,6 +13,8 @@ export const FIELDS = [
   { U: 256, name: 'The Launch Coast', key: 'spire', keyName: 'the sky spire', sky: 1, ground: 11, tint: 0xccb797, fog: 0xb8a588 },
   { U: 512, name: 'The Dam', key: 'dam', keyName: 'the dam', sky: 0, ground: 12, tint: 0xc9b795, fog: 0x8fabbb },
 ];
+// how big the machine is on the screen at the start of each field; it grows by GROW more while you clear one
+export const SIZE = i => 1 + .055 * i, GROW = .55;
 export const F = FIELDS.length, YIELD = 1000, NEED = .45, KEYNEED = .7, PRICE = 9.2; // prices climb faster than the fields do, because loads are worth more as the hearth improves
 export const needOf = i => Math.min(.85, NEED + .035 * i); // later fields ask for more of themselves
 export const fieldMass = i => YIELD * 8 ** i;
@@ -69,7 +71,7 @@ export function si(x, u) { if (!(x > 0)) return '0 ' + u; let k = 0; while (x >=
 const W = [['kg', 1], ['t', 1e3], ['kt', 1e6], ['Mt', 1e9], ['Gt', 1e12], ['Tt', 1e15]];
 export function kg(x) { let i = 0; while (i < W.length - 1 && x >= W[i + 1][1]) i++; const v = x / W[i][1]; return (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(i ? 2 : 1)).toString().replace(/\.0+$/, '') + ' ' + W[i][0]; }
 export const len = m => m < 1 ? Math.round(m * 100) + ' cm' : m < 1000 ? (m < 10 ? m.toFixed(1) : Math.round(m)) + ' m' : (m / 1000).toFixed(1) + ' km';
-export const fresh = () => ({ v: 2, field: 0, mass: 0, total: 0, own: {}, tool: '', gone: '', down: '', keyGone: 0, time: 0, seen: {}, tides: 0, best: 0, book: {}, beat: {}, foe: null, cell: 1, lay: '', at: null, ended: 0, old: 0, set: {} });
+export const fresh = () => ({ v: 2, field: 0, mass: 0, total: 0, own: {}, tool: '', gone: '', down: '', flat: '', keyGone: 0, time: 0, seen: {}, tides: 0, best: 0, book: {}, beat: {}, foe: null, cell: 1, lay: '', at: null, ended: 0, old: 0, set: {} });
 export const valid = t => { try { return JSON.parse(t)?.v === 2; } catch { return false; } };
 export function load(t) { try { const d = JSON.parse(t); if (!d || d.v !== 2) return fresh(); const s = { ...fresh(), ...d }; for (const k of ['field', 'mass', 'total', 'time', 'tides', 'best', 'keyGone', 'old']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = 0; s.field = Math.min(F - 1, s.field | 0); for (const k of ['own', 'seen', 'set', 'book', 'beat']) if (!s[k] || typeof s[k] !== 'object') s[k] = {}; for (const k in s.own) if (!byId[k] || !Number.isInteger(s.own[k]) || s.own[k] < 0) delete s.own[k]; for (const k in s.book) { const b = s.book[k]; if (!b || typeof b !== 'object') delete s.book[k]; else s.book[k] = { t: +b.t || 0, big: +b.big || 0, got: b.got || {}, have: b.have || {} }; } if (!(s.cell >= 0 && s.cell <= 1)) s.cell = 1; if (s.foe && !(s.foe.hp > 0 && Number.isFinite(s.foe.x) && Number.isFinite(s.foe.z))) s.foe = null; if (typeof s.gone !== 'string') s.gone = ''; if (!Array.isArray(s.at) || !s.at.every(Number.isFinite) || s.at.length !== 2) s.at = null; return s; } catch { return fresh(); } }
 // one bit for every part already taken, so a reload keeps the field as it was
