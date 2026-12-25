@@ -26,7 +26,7 @@ export const NODES = [
   { id: 'reach', g: 'Claws', name: 'Long arm', say: 'Each blow lands on everything in a wider arc.', n: 2, m: 1.2, at: 0, c: .014, base: 2.3, unit: 'm' },
   { id: 'over', g: 'Claws', name: 'Overload', say: 'Pour your cell into one huge blow, then let go.', n: 1, m: 1.3, at: 0, c: .04, base: 4.2, unit: 'm' },
   { id: 'drill', g: 'Claws', name: 'Fault finder', say: 'Every third blow cracks straight through to the far side.', n: 1, m: 1.3, at: 2, c: .05, base: 7, unit: 'm' },
-  { id: 'mag', g: 'Magnet', name: 'Magnet', say: 'Loose scrap flies to you from further away.', n: 2, m: 1.25, at: 0, c: .01, base: 5, unit: 'm' },
+  { id: 'mag', g: 'Magnet', name: 'Pull range', say: 'Loose scrap flies to you from further away.', n: 2, m: 1.25, at: 0, c: .01, base: 5, unit: 'm' },
   { id: 'hold', g: 'Magnet', name: 'Cargo', say: 'Carry a bigger cloud of scrap.', n: 2, m: 1.42, at: 0, c: .012, base: 80, unit: '' },
   { id: 'storm', g: 'Magnet', name: 'Scrap storm', say: 'The cloud you carry spins and grinds whatever it touches.', n: 1, m: 1.5, at: 3, c: .07, base: 1, unit: 'J' },
   { id: 'cell', g: 'Cell', name: 'Bigger cell', say: 'Work longer before going back to charge.', n: 2, m: 1.22, at: 0, c: .013, base: 130, unit: 'C' },
@@ -34,7 +34,7 @@ export const NODES = [
   { id: 'arc', g: 'Cell', name: 'Arc chain', say: 'Struck cells leap to the next cell and set it off too.', n: 1, m: 1.3, at: 2, c: .05, base: 6, unit: 'm' },
   { id: 'legs', g: 'Legs', name: 'Drive legs', say: 'Cover ground faster.', n: 1, m: 1.12, at: 0, c: .03, base: 7.6, unit: 'm/s' },
   { id: 'leap', g: 'Legs', name: 'Leap', say: 'Jump. Landing shakes everything around you loose.', n: 1, m: 1.25, at: 1, c: .05, base: 4.6, unit: 'm' },
-  { id: 'brood', g: 'Brood', name: 'Brood', say: 'Copies of your old self haul scrap home.', n: 2, m: 1.27, at: 1, c: .03, base: 3, unit: '' },
+  { id: 'brood', g: 'Brood', name: 'Brood size', say: 'Copies of your old self haul scrap home.', n: 2, m: 1.27, at: 1, c: .03, base: 3, unit: '' },
   { id: 'chew', g: 'Brood', name: 'Hungry brood', say: 'The brood tears wrecks apart as well.', n: 1, m: 1.4, at: 4, c: .08, base: 1, unit: 'J' },
   { id: 'melt', g: 'Hearth', name: 'White heat', say: 'What the hearth gets out of each kilogram of scrap.', n: 1, m: 1.15, at: 0, c: .05, base: 1, unit: 'x' },
   { id: 'inhale', g: 'Hearth', name: 'Open throat', say: 'The hearth drags in scrap that lands near it.', n: 1, m: 1.3, at: 1, c: .045, base: 9, unit: 'm' },
@@ -65,7 +65,7 @@ export function real(s, id, d = 0) {
   if (id === 'melt') return n.m ** l; if (id === 'casc') return l ? cascCap(l) : 1; if (id === 'brood') return broodN(l); if (id === 'hold') return r * 1.4 * U ** 3 * 64;
   if (n.unit === 'm' || n.unit === 'm/s') return r * U; if (n.unit === 'J') return r * 900 * (U * 4) ** 4; if (n.unit === 'C') return r * (U * 4) ** 3; return r;
 }
-export const broodN = l => l ? Math.min(140, Math.round(2 + 2 * 1.18 ** l)) : 0;
+export const broodN = l => l ? Math.min(140, Math.max(3 + l, Math.round(2 + 2 * 1.18 ** l))) : 0;
 export const cascCap = l => 2 + l * .5;
 export const cascade = (n, l) => l ? Math.min(cascCap(l), 1 + Math.max(0, Math.log2(n / 25)) * .5) : 1;
 const P = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
