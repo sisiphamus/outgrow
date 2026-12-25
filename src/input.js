@@ -15,5 +15,5 @@ export class Input {
   lock() { if (!this.touch) try { this.cv.requestPointerLock()?.catch?.(() => {}); } catch { /* not yet */ } }
   move() { const k = this.k, d = (a, b) => (k[a] || k[b] ? 1 : 0); return { x: d('KeyD', 'ArrowRight') - d('KeyA', 'ArrowLeft') + this.sx, y: d('KeyW', 'ArrowUp') - d('KeyS', 'ArrowDown') + this.sy }; }
   look() { const r = [this.lx, this.ly]; this.lx = this.ly = 0; return r; }
-  buzz(ms) { if (this.touch) try { navigator.vibrate?.(ms); } catch { /* no motor */ } }
+  buzz(ms) { if (this.touch && !location.search.includes('quiet')) try { navigator.vibrate?.(ms); } catch { /* no motor */ } }
 }
