@@ -1,7 +1,7 @@
 // Scanned metal, wood, concrete and glass on every piece, one draw call for each shape.
 import * as T from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-export const uni = { uT: { value: 0 }, uC: { value: null }, uNr: { value: null }, uSun: { value: new T.Vector3(0, 1, 0) }, uFac: { value: 2 }, uFogC: { value: new T.Color(0xb9c9cf) }, uGlow: { value: new T.Color(0xffd9a0) }, uFog: { value: .0044 }, uSky: { value: null }, uShift: { value: 0 }, uK: { value: 1 }, uMe: { value: new T.Vector3(0, -999, 0) } };
+export const uni = { uT: { value: 0 }, uC: { value: null }, uNr: { value: null }, uSun: { value: new T.Vector3(0, 1, 0) }, uFac: { value: 2 }, uFogC: { value: new T.Color(0xb9c9cf) }, uGlow: { value: new T.Color(0xffd9a0) }, uFog: { value: .0044 }, uSky: { value: null }, uShift: { value: 0 }, uK: { value: 1 } };
 export const LAYERS = 14;
 const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('missing ' + u)); i.src = u; });
 export async function textures(ren, px, tell) {
@@ -31,9 +31,8 @@ export function patch(mat, o) {
 const partMat = box => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }), { key: 'part' + box,
   vp: 'attribute vec4 aux; varying vec4 vA; varying vec3 vL, vNl, vS, vX, vY, vZ;',
   v: `vS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); ${box ? 'vec3 bv=vec3(min(.075,.2*min(vS.x,min(vS.y,vS.z))))/max(vS,vec3(1e-4)); transformed-=sign(position)*bv*(1.-abs(normal));' : ''} vL=transformed*vS; vNl=normalize(normal/max(vS,vec3(1e-4))); vA=aux; mat3 r_=mat3(viewMatrix)*mat3(modelMatrix); vX=normalize(r_*instanceMatrix[0].xyz); vY=normalize(r_*instanceMatrix[1].xyz); vZ=normalize(r_*instanceMatrix[2].xyz);`,
-  fp: 'uniform vec3 uMe; varying vec4 vA; varying vec3 vL, vNl, vS, vX, vY, vZ; vec4 nr_; float ly_, wear_; vec3 tx_, ty_;',
-  color: `if(vA.w<.5){ vec3 a_=uMe-cameraPosition; float L_=length(a_); a_/=L_; vec3 q_=vW-cameraPosition; float t_=dot(q_,a_); float o_=length(q_-a_*t_); float k_=smoothstep(L_*.90,L_*.84,t_)*smoothstep(1.75+t_*.10,1.5+t_*.09,o_)*step(L_,60.); if(k_>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))*.96+.02) discard; }
-    ly_=floor(vA.x+.5); vec3 an=abs(vNl); vec2 uv; if(an.y>=an.x&&an.y>=an.z){ uv=vL.xz; tx_=vX; ty_=vZ; } else if(an.x>=an.z){ uv=vL.zy; tx_=vZ; ty_=vY; } else { uv=vL.xy; tx_=vX; ty_=vY; }
+  fp: 'varying vec4 vA; varying vec3 vL, vNl, vS, vX, vY, vZ; vec4 nr_; float ly_, wear_; vec3 tx_, ty_;',
+  color: `ly_=floor(vA.x+.5); vec3 an=abs(vNl); vec2 uv; if(an.y>=an.x&&an.y>=an.z){ uv=vL.xz; tx_=vX; ty_=vZ; } else if(an.x>=an.z){ uv=vL.zy; tx_=vZ; ty_=vY; } else { uv=vL.xy; tx_=vX; ty_=vY; }
     float cellL=step(19.5,ly_); float lay=cellL>.5?3.:ly_; bool fac=lay>6.5&&lay<8.5; if(lay>3.5&&lay<4.5&&vS.x>vS.z&&an.y>.5) uv=uv.yx; vec2 su=fac?uv/uFac+.5:uv*(lay>1.5&&lay<2.5?.42:.31)+vA.yy*vec2(7.3,3.1);
     vec4 tc=texture(uC,vec3(su,lay)); nr_=texture(uNr,vec3(su,lay)); float macro=vn(uv*.45+vA.y*31.)*.6+vn(uv*1.7+vA.y*17.)*.4;
     vec3 e3=vS*.5-abs(vL)+an*9.; float edge=min(min(e3.x,e3.y),e3.z); wear_=0.; diffuseColor.rgb*=tc.rgb;
@@ -44,7 +43,7 @@ const partMat = box => patch(new T.MeshStandardMaterial({ roughness: 1, metalnes
   metal: 'metalnessFactor=ly_>7.5&&ly_<8.5?.55:ly_>5.5&&ly_<6.5?.35:ly_>2.5&&ly_<3.5?.6*(1.-wear_):.04;',
   normal: 'vec2 nn=nr_.xy*2.-1.; normal=normalize(normal+(tx_*nn.x+ty_*nn.y)*(ly_>19.?0.:.95)*faceDirection);',
   glow: `if(ly_>19.5){ float b=abs(vL.y/vS.y); float f=.65+.35*sin(uT*3.+vA.y*40.); totalEmissiveRadiance+=(b<.36?vec3(.25,2.3,1.9)*f*(.6+.8*vn(vec2(vL.x*4.,vL.y*3.-uT*1.5))):vec3(.02)); }
-    float ht=max(0.,vA.z); totalEmissiveRadiance+=vec3(3.2,.55,.06)*ht*ht*smoothstep(.62-ht*.6,.9,vn(uv_h(vL)*2.3)*.75+(1.-smoothstep(0.,.3,edge))*.45); totalEmissiveRadiance+=vec3(1.,.95,.8)*max(0.,-vA.z)*2.2;`.replace('uv_h(vL)', '(vL.xy+vL.zz)') });
+    if(vA.w>.5){ vec3 vd=normalize(vViewPosition); float rf=pow(1.-clamp(dot(normal,vd),0.,1.),3.); totalEmissiveRadiance+=rf*uGlow*.38*smoothstep(-.3,.6,(vec4(normal,0.)*viewMatrix).y); } float ht=max(0.,vA.z); totalEmissiveRadiance+=vec3(3.2,.55,.06)*ht*ht*smoothstep(.62-ht*.6,.9,vn(uv_h(vL)*2.3)*.75+(1.-smoothstep(0.,.3,edge))*.45); totalEmissiveRadiance+=vec3(1.,.95,.8)*max(0.,-vA.z)*2.2;`.replace('uv_h(vL)', '(vL.xy+vL.zz)') });
 // a box whose edges are cut by the same few centimetres however it is stretched, so every plate catches the light
 function plateGeo() { const g = new T.BufferGeometry(), P = [], N = [], I = [], id = {}; for (const a of [0, 1, 2]) for (let c = 0; c < 8; c++) { const s = [c & 1 ? 1 : -1, c & 2 ? 1 : -1, c & 4 ? 1 : -1]; id[c + '_' + a] = P.length / 3; P.push(s[0] / 2, s[1] / 2, s[2] / 2); const n = [0, 0, 0]; n[a] = s[a]; N.push(...n); }
   const tri = (a, b, c) => { const v = i => [0, 1, 2].map(k => P[i * 3 + k] - .1 * Math.sign(P[i * 3 + k]) * (N[i * 3 + k] ? 0 : 1)), A = v(a), B = v(b), C = v(c), u = B.map((x, i) => x - A[i]), w = C.map((x, i) => x - A[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; n[0] * A[0] + n[1] * A[1] + n[2] * A[2] > 0 ? I.push(a, b, c) : I.push(a, c, b); }, quad = (a, b, c, d) => { tri(a, b, c); tri(b, d, c); };

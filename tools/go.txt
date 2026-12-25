@@ -1,0 +1,1 @@
+globalThis.go=async(f,d,y,p,b=14)=>{await G.enter(f,null,true);const S=G.S;for(const n of G.E.NODES)if(n.at<=f)S.own[n.id]=n.n*(f-n.at)+2;S.seen={hit:1,fed:1,shop:1,over:1,full:1,low:1,legsoff:1};G.charge=G.cap();const k=G.key[1];G.me.x=k.x+d;G.me.z=k.z+k.r+b;G.face(y,p);G.fast(60)};document.getElementById("big").hidden=true;
