@@ -1,0 +1,8 @@
+// node tools/film.mjs <name> <seconds> '<setup js>' ['<js at every frame>'] : real time capture to shots/<name>.mp4
+import { chromium } from 'playwright-core'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const [name, secs, js, each] = process.argv.slice(2), dir = `shots/${name}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.HOME + '/.local/opt/browseruse-chrome/opt/google/chrome/chrome', headless: true, args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', e => console.log('PAGEERROR', e.message)); await p.goto('http://localhost:4320/?test&fix'); await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 45000 });
+await p.evaluate(s => (0, eval)('(async()=>{' + s + '})()'), "document.getElementById('play').click();await new Promise(r=>setTimeout(r,2500));" + fs.readFileSync('tools/go.txt', 'utf8') + js);
+const t0 = Date.now(); let n = 0; while (Date.now() - t0 < secs * 1000) { if (each) await p.evaluate(s => (0, eval)(s), each); await p.screenshot({ path: `${dir}/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 90 }); }
+await b.close(); execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(n / secs), '-i', `${dir}/%04d.jpg`, '-vf', 'fps=24', '-pix_fmt', 'yuv420p', '-crf', '18', `shots/${name}.mp4`]); fs.rmSync(dir, { recursive: true }); console.log(name, n, 'frames');
