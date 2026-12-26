@@ -1,8 +1,8 @@
 // node tools/bot.mjs <first field> <last field> <max minutes>: a middling player walks the whole game. Prints how long each field takes.
 import { spawnSync } from 'node:child_process'; const [f, l = f, mins = 30] = process.argv.slice(2);
 const js = `const held2=()=>G.held.length;const E=G.E,S=G.S;let f=${f};if(f>0){for(const n of E.NODES)if(n.at<f)S.own[n.id]=Math.max(0,n.n*(f-n.at)-(n.n>1&&Math.random()<.5?1:0));S.tool=Object.keys(S.own).includes('cutter')?'cutter':'';S.mass=0;await G.enter(f,null,true);G.charge=G.cap()}
-const H=G.HEARTH,sum=[];const W=performance.now();for(;f<=${l}&&performance.now()-W<75000;f++){if(S.field!==f)await G.enter(f,null,true);G.charge=G.cap();const out=[];let t=0,buys=0,tgt=null,stuck=0,side=0,last=null,goHome=false,mark=0;const bt=performance.now();const dt=1/60;
-while(t<${mins}*60&&!G.ready()&&performance.now()-bt<25000){ // choose
+const H=G.HEARTH,sum=[];const W=performance.now();for(;f<=${l}&&performance.now()-W<${(+process.env.WALL||25)*3000};f++){if(S.field!==f)await G.enter(f,null,true);G.charge=G.cap();const out=[];let t=0,buys=0,tgt=null,stuck=0,side=0,last=null,goHome=false,mark=0;const bt=performance.now();const dt=1/60;
+while(t<${mins}*60&&!G.ready()&&performance.now()-bt<${(+process.env.WALL||25)*1000}){ // choose
  const me=G.me,held=G.held.length,cap=G.capacity();if(held>=cap*.95||G.charge<G.cap()*.07)goHome=true;const dh=Math.hypot(me.x-H.x,me.z-H.z);if(goHome&&dh<8&&held===0&&G.charge>G.cap()*.95)goHome=false;
  if(dh<9){for(const id of ['melt','claw','hold','reach','mag','cell','over','casc','brood','cutter','leap','legs','arc','dynamo','drill','inhale','storm','chew','under','quake','ram','flash','lift','echo','sky'])if(E.canBuy(S,id)){E.buy(S,id);buys++;t+=1.2;break;}}
  let gx=0,gz=0,hit=false;if(goHome){gx=H.x-me.x;gz=H.z-me.z;if(last&&Math.hypot(me.x-last.x,me.z-last.z)<.2&&dh>8){hit=true;side=25}if(side>0){side--;const a=gx;gx=gx*.3-gz;gz=gz*.3+a}}else{const loose=G.field.rest.length+G.field.fly.length;let near=null;if(loose>25&&held<cap*.9){let bd=1e9;for(const p of G.field.rest){if(p.taken)continue;const d=Math.hypot(p.p.x-me.x,p.p.z-me.z);if(d<bd){bd=d;near=p}}if(bd>16)near=null}
