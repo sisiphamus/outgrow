@@ -10,6 +10,6 @@ You can delete your progress with the "Erase everything" button in the game's se
 
 The app uses one permission, vibration, so the phone can buzz during play.
 
-Contact: CONTACT_EMAIL
+Questions: open an issue at github.com/sisiphamus/outgrow
 
 Last updated: December 25, 2026

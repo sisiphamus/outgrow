@@ -2,7 +2,7 @@
 
 # Outgrow
 
-You are a salvage crab that wears whatever it outgrows. Break things, haul the scrap to the furnace and spend the metal on upgrades. When the landmark in a field comes down you can open the sluice, and the flood carries you to the next one. There are twelve fields, and you go from 34 cm to 1.1 km tall.
+You are a salvage crab that wears whatever it outgrows. Break things, haul the scrap to the furnace and spend the metal on upgrades. Melt enough scrap and bring down the landmark, and you can open the sluice and let the flood carry you to the next field. There are twelve fields, and you go from 34 cm to 1.1 km tall.
 
 **[Play it in your browser](https://sisiphamus.github.io/outgrow/play/)** or [scroll through all twelve fields](https://sisiphamus.github.io/outgrow/).
 
@@ -30,6 +30,6 @@ The game is plain JavaScript and three.js, with its own falling and piling inste
 | `android/` | the Android app |
 | `site/` | the web page |
 
-`node tools/regress.mjs` replays past bugs in a real browser. `tools/site.mjs` builds the web page with the game inside it.
+`node tools/regress.mjs` replays past bugs in a real browser while the server runs (set `CHROME` to the path of your Chrome). `tools/site.mjs` builds the web page with the game inside it.
 
 Surfaces, skies, sounds and music are CC0, and the typeface is Overpass. [SOURCES.md](SOURCES.md) lists them.

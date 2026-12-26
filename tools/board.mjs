@@ -1,6 +1,6 @@
 // node tools/board.mjs : at every screen shape, is every part and every upgrade on the board at once, readable, with nothing cut off and nothing to scroll?
 import { chromium } from 'playwright-core'; import { noGL } from './nogl.mjs';
-const b = await chromium.launch({ executablePath: process.env.HOME + '/.local/opt/browseruse-chrome/opt/google/chrome/chrome', headless: true, env: { ...process.env, CARD_NO_GL: '1' }, args: ['--mute-audio'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME || process.env.HOME + '/.local/opt/browseruse-chrome/opt/google/chrome/chrome', headless: true, env: { ...process.env, CARD_NO_GL: '1' }, args: ['--mute-audio'] });
 const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true })).newPage(); p.on('pageerror', e => console.log('PAGEERROR', e.message));
 // the board is plain page: a stand-in for the graphics lets it run without the card
 await p.addInitScript(noGL); await p.goto(`http://localhost:${process.env.PORT || 4320}/?test&fix&bare&dry`); await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 40000 });
