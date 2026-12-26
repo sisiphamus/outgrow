@@ -10,4 +10,4 @@ export const book = (s, i) => (s.book[i] ||= { t: 0, big: 0, got: {}, have: {} }
 export function count(s, i, kind, x, best) { const j = jobsFor(i).find(j => j.k === kind), b = book(s, i); if (!j || b.got[kind]) return null; b.have[kind] = best ? Math.max(b.have[kind] || 0, x) : (b.have[kind] || 0) + x; if (b.have[kind] < j.n) return null; b.got[kind] = 1; return j; }
 export const stars = s => Object.values(s.book).reduce((a, b) => a + Object.keys(b.got || {}).length, 0);
 export const open = (s, i) => jobsFor(i).filter(j => !book(s, i).got[j.k]).length;
-export const shine = s => 1 + (stars(s) + (s.old || 0)) * .03; // every job finished makes the hearth 3% better for good
+export const shine = s => 1 + stars(s) * .03 + Math.min(36, s.old || 0) * .005; // every job makes the hearth 3% better, and a finished run leaves a little behind
