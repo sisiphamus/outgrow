@@ -1,0 +1,13 @@
+// Scrolling is growing: the height runs from 34 cm to 1.1 km on one unbroken curve while each field shrinks around the crab.
+const FIELDS = [[.34, 'an oil drum'], [.71, 'a harbor buoy'], [1.5, 'a garden shed'], [3.1, 'a tugboat'], [6.6, 'a grain silo'], [14, 'a lighthouse'], [29, 'a dockside crane'], [60, 'a cargo ship'], [124, 'an oil rig'], [258, 'a stadium'], [536, 'a skyscraper'], [1100, 'a tower the size of a city']]; // height in metres, and what the crab wears there (SHELLS in src/rig.js)
+const N = FIELDS.length, $ = i => document.getElementById(i), box = $('shots'), climb = $('climb'), calm = matchMedia('(prefers-reduced-motion:reduce)'), tallE = $('tall'), lineE = $('line'), first = lineE.textContent;
+const say = m => m < 1 ? Math.round(m * 100) + ' cm' : m < 10 ? m.toFixed(1) + ' m' : m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km';
+const shots = FIELDS.map((f, i) => { const d = document.createElement('picture'); d.className = 'shot'; d.innerHTML = `<source media="(orientation:portrait)" ${i ? 'data-' : ''}srcset="img/p${i + 1}.webp"><img alt="" ${i ? 'data-' : ''}src="img/w${i + 1}.webp">`; box.append(d); return d; });
+const load = i => { const d = shots[i]; if (!d || d.on) return; d.on = 1; for (const e of d.children) for (const k of ['srcset', 'src']) if (e.dataset[k]) e[k] = e.dataset[k]; };
+let was = '', due = 0; const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function draw() { due = 0; const q = Math.max(0, Math.min(1, scrollY / Math.max(1, climb.offsetHeight - innerHeight))), at = q * N, i = Math.min(N - 1, Math.floor(at)), u = at - i, FADE = .16; for (let k = i - 1; k < i + 3; k++) load(k);
+  shots.forEach((d, k) => { const on = k === i || k === i + 1 && u > 1 - FADE; d.style.visibility = on ? 'visible' : 'hidden'; if (!on) return; const t = at - k; // from FADE before its turn to the end of it
+    d.style.opacity = k === 0 ? 1 : Math.min(1, (t + FADE) / FADE); d.style.transform = calm.matches ? 'none' : `scale(${(1 + .55 * (1 - Math.min(1, Math.max(0, (t + FADE) / (1 + FADE)))) ** 1.6).toFixed(4)})`; });
+  const intro = at < .35; let m = FIELDS[i][0]; if (i < N - 1) m *= (FIELDS[i + 1][0] / m) ** u; put(tallE, intro ? 'Outgrow' : say(m)); put(lineE, intro ? first : 'wearing ' + FIELDS[i][1]); }
+const ask = () => { due ||= requestAnimationFrame(draw); }; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); draw();
+const v = document.querySelector('video'); new IntersectionObserver(([e]) => { if (e.isIntersecting && !calm.matches) v.play().catch(() => { v.controls = true; }); else v.pause(); }, { threshold: .25 }).observe(v); if (calm.matches) v.controls = true;
